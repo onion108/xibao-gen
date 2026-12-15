@@ -22,10 +22,9 @@ pub fn create_surface(width: i32, height: i32) -> Result<Surface, ProgramError> 
 
 /// Render Xǐbào image from given configuration passed by command-line arguments.
 pub fn render_image(args: &Args) -> Result<Image, ProgramError> {
-    let bg_img = Image::from_encoded(
-        Data::from_filename(args.custom_bg.clone().unwrap_or(get_res_path("xb_bg.png")?)).unwrap(),
-    )
-    .ok_or(ProgramError::SkiaNoImage)?;
+    let bg_img = Data::from_filename(args.custom_bg.clone().unwrap_or(get_res_path("xb_bg.png")?))
+        .and_then(Image::from_encoded)
+        .ok_or(ProgramError::SkiaNoImage)?;
 
     let width = bg_img.width();
     let height = bg_img.height();

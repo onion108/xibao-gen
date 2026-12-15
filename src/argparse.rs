@@ -1,7 +1,7 @@
 //! This module contains a hand-written command-line argument parser. Just too lazy to use `clip`.
 use std::{env::args, fs::OpenOptions, io::Read, process::exit};
 
-use crate::error::ProgramError;
+use crate::{error::ProgramError, resource::get_res_path};
 
 /// Command-line arguments. The fields are quite self-explanatory.
 #[derive(Debug, Clone)]
@@ -39,15 +39,16 @@ impl Args {
         %$<PROG_NAME>$% [--preview] [--text|-t text] [--size|-s font_size] [--from-file|-i file] [--to-file|-o file] [--font|-f font] [--help] <text>
         
         Arguments:
-            --preview    Show a window to preview the image instead of writing to file.
-        -t, --text       The text to display in the generated image.
-        -i, --from-file  Read text from file and use it as input.
-        -o, --to-file    Specify output file name. Defaults to "output.png". If the argument doesn't end with .png the extension will be added.
-        -s, --size       The font size, defaults to 48.
-        -b, --background Path to the custom background image.
-        -f, --font       Specify the font family name used by the image.
-            --help       Display this message.
-            <text>       Same as using -t or --text.
+            --preview        Show a window to preview the image instead of writing to file.
+        -t, --text           The text to display in the generated image.
+        -i, --from-file      Read text from file and use it as input.
+        -o, --to-file        Specify output file name. Defaults to "output.png". If the argument doesn't end with .png the extension will be added.
+        -s, --size           The font size, defaults to 48.
+        -b, --background     Path to the custom background image.
+        -B, --background-res Name of a background preset. Will be searched from `share/` directories.
+        -f, --font           Specify the font family name used by the image.
+            --help           Display this message.
+            <text>           Same as using -t or --text.
 
         If duplicate arguments are read, then the latest one will be applied, others will be ignored.
         "#;
@@ -70,6 +71,7 @@ impl Args {
             SetInput,
             SetOutput,
             SetBackground,
+            SetBackgroundFromResourcePath,
             SetFont,
             Nop,
         }
@@ -103,6 +105,9 @@ impl Args {
                 }
                 ("--background" | "-b", FlagSet::Nop) => {
                     flag_to_set = FlagSet::SetBackground;
+                }
+                ("--background-res" | "-B", FlagSet::Nop) => {
+                    flag_to_set = FlagSet::SetBackgroundFromResourcePath;
                 }
                 ("--font" | "-f", FlagSet::Nop) => {
                     flag_to_set = FlagSet::SetFont;
@@ -145,6 +150,10 @@ impl Args {
                     result.custom_bg = Some(path.into());
                     flag_to_set = FlagSet::Nop;
                 }
+                (name, FlagSet::SetBackgroundFromResourcePath) => {
+                    result.custom_bg = Some(get_res_path(&format!("{}.png", name))?);
+                    flag_to_set = FlagSet::Nop;
+                }
             }
         }
 
@@ -176,6 +185,9 @@ impl Args {
             )),
             FlagSet::SetFont => Err(ProgramError::ArgParseMissingFlagValue(
                 "--background/-b".into(),
+            )),
+            FlagSet::SetBackgroundFromResourcePath => Err(ProgramError::ArgParseMissingFlagValue(
+                    "--background-res/-B".into()
             )),
         }
     }
