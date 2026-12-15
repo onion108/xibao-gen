@@ -3,7 +3,6 @@ use sdl3::{
     event::{Event, WindowEvent},
     image::LoadTexture,
     keyboard::Keycode,
-    rect::Rect,
     render::Texture,
     render::{Canvas, FRect},
     video::Window,
@@ -23,7 +22,7 @@ pub fn render_image_preview(
 ) -> Result<(), ProgramError> {
     canvas.clear();
     canvas.set_draw_color(sdl3::pixels::Color::BLACK);
-    canvas.draw_rect(canvas.viewport().into())?;
+    canvas.draw_rect(canvas.viewport())?;
 
     let (width, height) = canvas.window().size();
     let tex_width = texture.width();

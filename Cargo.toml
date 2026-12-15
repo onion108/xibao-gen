@@ -7,10 +7,7 @@ repository = "https://codeberg.org/onion27/xibao-gen"
 license = "MIT"
 
 [dependencies]
-clipboard-rs = { version = "0.3.4", features = ["wayland"] }
-sdl3 = { version = "0.15.1", features = ["image", "use-pkg-config"] }
-skia-safe = { version = "0.89.0", features = ["textlayout"] }
-thiserror = "2.0.3"
-
-[build-dependencies]
-pkg-config = "0.3.31"
+clipboard-rs = { version = "0.3.6", features = ["wayland"] }
+sdl3 = { version = "0.23.0", features = ["image", "use-pkg-config"] }
+skia-safe = { version = "0.159.0", features = ["textlayout"] }
+thiserror = "2.0.21"

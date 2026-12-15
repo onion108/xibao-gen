@@ -69,11 +69,11 @@ pub fn render_image(args: &Args) -> Result<Image, ProgramError> {
     text_style.set_font_families(&[&typeface.family_name()]);
     text_style.set_font_size(args.size as f32);
     text_style.set_color(Color::BLACK);
+    text_style.set_height(height as f32);
 
     let mut para_style = ParagraphStyle::new();
     para_style.set_text_style(&text_style);
     para_style.set_text_align(skia_safe::textlayout::TextAlign::Center);
-    para_style.set_height(height as f32);
 
     let mut font_col = FontCollection::new();
     font_col.set_default_font_manager(font_mgr, None);
